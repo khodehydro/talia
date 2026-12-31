@@ -24,11 +24,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
                 val themePref by container.prefs.theme.collectAsStateWithLifecycle(0)
-                val dark = when (themePref) {
-                    1 -> true
-                    2 -> false
-                    else -> isSystemInDarkTheme()
-                }
+                // the studio design is black-first: dark unless "روشن" is picked
+                val dark = themePref != 2
                 TaliaTheme(dark = dark) {
                     AppRoot()
                 }

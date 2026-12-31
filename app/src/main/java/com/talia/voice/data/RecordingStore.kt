@@ -25,6 +25,12 @@ object RecordingSource {
 }
 
 @Serializable
+data class Bookmark(
+    val timeMs: Long,
+    val label: String = "",
+)
+
+@Serializable
 data class Recording(
     val id: Long,
     val title: String,
@@ -38,6 +44,12 @@ data class Recording(
     val words: List<AsrWord> = emptyList(),
     val status: String = RecordingStatus.DONE,
     val error: String? = null,
+    // rich-organization fields (added later, all optional for old JSON files)
+    val folder: String? = null,
+    val tags: List<String> = emptyList(),
+    val images: List<String> = emptyList(),
+    val bookmarks: List<Bookmark> = emptyList(),
+    val editedAt: Long = 0,
 )
 
 /** JSON-file backed repository of recordings (metadata + transcripts). */
