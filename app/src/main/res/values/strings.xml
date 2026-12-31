@@ -91,4 +91,13 @@
 
     <string name="error_generic">خطایی رخ داد: %1$s</string>
     <string name="dismiss">باشه</string>
+
+    <string name="voice_note">یادداشت صوتی</string>
+    <string name="pause_btn">توقف موقت</string>
+    <string name="resume_btn">ادامه</string>
+    <string name="cancel_record">لغو ضبط</string>
+    <string name="cancel_confirm">این ضبط لغو شود؟</string>
+    <string name="cancel_body">صدا و متن آن ذخیره نمی‌شوند.</string>
+    <string name="discard">لغو می‌کنم</string>
+    <string name="ready_idle">آمادهٔ ضبط</string>
 </resources>

@@ -157,6 +157,7 @@ object RecordingBus {
     val phase = MutableStateFlow(Phase.Idle)
     val level = MutableStateFlow(0f)
     val elapsedMs = MutableStateFlow(0L)
+    val paused = MutableStateFlow(false)
     val committedWords = MutableStateFlow<List<AsrWord>>(emptyList())
     val partialText = MutableStateFlow("")
     val detectedLang = MutableStateFlow<String?>(null)
@@ -169,6 +170,7 @@ object RecordingBus {
         phase.value = Phase.Idle
         level.value = 0f
         elapsedMs.value = 0L
+        paused.value = false
         committedWords.value = emptyList()
         partialText.value = ""
         detectedLang.value = null

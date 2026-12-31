@@ -31,6 +31,14 @@ object Fmt {
         SimpleDateFormat("EEEE d MMMM y ساعت HH:mm", Locale("fa")).format(Date(ts))
     )
 
+    fun dateShort(ts: Long): String = fa(
+        SimpleDateFormat("EEEE d MMMM", Locale("fa")).format(Date(ts))
+    )
+
+    fun timeShort(ts: Long): String = fa(
+        SimpleDateFormat("HH:mm", Locale.US).format(Date(ts))
+    )
+
     fun bytes(b: Long): String {
         val mb = b / (1024.0 * 1024.0)
         return if (mb >= 1) fa(String.format(Locale.US, "%.1f MB", mb)) else fa(String.format(Locale.US, "%.0f KB", b / 1024.0))
