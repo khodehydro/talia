@@ -1,20 +1,19 @@
 package com.talia.voice.ui.record
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,17 +65,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talia.voice.LocalAppContainer
 import com.talia.voice.R
@@ -108,28 +102,12 @@ private val RecAccents = listOf(
  */
 @Composable
 fun RecordScreen(
-    onOpenLibrary: () -> Unit,
-    onOpenModels: () -> Unit,
+    onGoTo: (Int) -> Unit,
     phase: RecordingBus.Phase,
 ) {
     val container = LocalAppContainer.current
     val ctx = LocalContext.current
-    val view = LocalView.current
     val scope = rememberCoroutineScope()
-
-    // the record screen is always black → force light (white) system bar
-    // icons while it is visible, restore the theme default on leave
-    DisposableEffect(Unit) {
-        val controller = ctx.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.isAppearanceLightStatusBars = false
-        controller?.isAppearanceLightNavigationBars = false
-        onDispose {
-            val dark = (view.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-            controller?.isAppearanceLightStatusBars = !dark
-            controller?.isAppearanceLightNavigationBars = !dark
-        }
-    }
 
     var granted by remember {
         mutableStateOf(
@@ -269,7 +247,7 @@ fun RecordScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .clickable(onClick = onOpenModels)
+                            .clickable { onGoTo(2) }
                             .padding(6.dp),
                     )
                 }
@@ -282,7 +260,7 @@ fun RecordScreen(
                         rotation = t * 14f,
                         offsetX = (t * 88).dp,
                         offsetY = (kotlin.math.abs(t) * 24).dp,
-                        onClick = onOpenLibrary,
+                        onClick = { onGoTo(1) },
                     )
                 }
             }
@@ -447,7 +425,20 @@ fun RecordScreen(
                 serviceAction(if (paused) RecordService.ACTION_RESUME else RecordService.ACTION_PAUSE)
             }
 
-            // main record button
+            // main record button — a gray circle when idle that morphs into a
+            // red rounded square while recording (pause tints it lighter)
+            val recCorner by animateDpAsState(
+                targetValue = if (recording) 17.dp else 26.dp,
+                label = "recCorner",
+            )
+            val recFill by animateColorAsState(
+                targetValue = when {
+                    recording && !paused -> RecRed
+                    recording && paused -> Color(0xFFFF8178)
+                    else -> Color(0xFF48484E)
+                },
+                label = "recFill",
+            )
             Box(
                 Modifier
                     .size(84.dp)
@@ -479,15 +470,14 @@ fun RecordScreen(
                 Box(
                     Modifier
                         .size(52.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(RecRed)
-                        .alpha(if (phase == RecordingBus.Phase.Idle || recording) 1f else 0.35f)
+                        .clip(RoundedCornerShape(recCorner))
+                        .background(recFill)
                 )
             }
 
             // library with badge
             Box {
-                ControlButton(icon = Icons.Filled.PhotoLibrary, enabled = true, onClick = onOpenLibrary)
+                ControlButton(icon = Icons.Filled.PhotoLibrary, enabled = true, onClick = { onGoTo(1) })
                 if (recordings.isNotEmpty()) {
                     Box(
                         Modifier
@@ -603,10 +593,4 @@ private fun FanCard(
         Spacer(Modifier.height(8.dp))
         Text(label, color = RecTextDim, fontSize = 11.sp)
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }
