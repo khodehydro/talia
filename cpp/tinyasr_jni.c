@@ -107,8 +107,8 @@ JNIEXPORT jlong JNICALL JNI_FN(sessionNew)(JNIEnv *env, jobject thiz, jlong mode
     char *lang = jstr_to_c(env, j_lang);
     char err[512] = {0};
     tinyasr_session *s = tinyasr_session_new((const tinyasr_models *) (intptr_t) model,
-                                             lang ? lang : "", (uint32_t) beam,
-                                             low_cpu ? 1 : 0, err, sizeof err);
+                                             lang ? lang : "", NULL /* clock: library default */,
+                                             (uint32_t) beam, low_cpu ? 1 : 0, err, sizeof err);
     free(lang);
     if (s == NULL) {
         throw_ise(env, err[0] ? err : "tinyasr_session_new failed");

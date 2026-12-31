@@ -190,7 +190,7 @@ class RecordService : Service() {
             runCatching { withTimeoutOrNull(20_000) { consumeJob?.join() } }
         }
         val words = runBlocking {
-            runCatching { transcriber?.finish() }.getOrDefault(emptyList())
+            runCatching { transcriber?.finish() }.getOrNull().orEmpty()
         }
         transcriber?.close()
         transcriber = null

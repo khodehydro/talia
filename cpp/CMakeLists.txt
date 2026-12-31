@@ -35,12 +35,55 @@ else()
         message(FATAL_ERROR "Unsupported ABI: ${ANDROID_ABI}")
     endif()
 
+    # Rust toolchain discovery: try PATH first, then rustup's default install
+    # locations (%USERPROFILE%\.cargo\bin on Windows), which Android Studio's
+    # Gradle daemon often misses because it inherits the PATH of the IDE
+    # process rather than the shell.
     find_program(CARGO_EXE cargo)
     if(NOT CARGO_EXE)
+        if(WIN32)
+            find_program(CARGO_EXE cargo
+                PATHS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
+                NO_DEFAULT_PATH)
+        else()
+            find_program(CARGO_EXE cargo
+                PATHS "$ENV{HOME}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
+                NO_DEFAULT_PATH)
+        endif()
+    endif()
+    if(NOT CARGO_EXE)
         message(FATAL_ERROR
-            "cargo was not found on PATH.\n"
-            "Install Rust 1.85+ (tinyasr uses edition 2024):  https://rustup.rs\n"
-            "then run:  rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android")
+            "cargo (the Rust build tool) was not found.\n"
+            "It is required to build the tinyasr engine from the vendored sources in native/tinyasr.\n\n"
+            "Fix (Windows):\n"
+            "  1. Install Rust 1.85+ (tinyasr uses edition 2024):\n"
+            "       winget install Rustlang.Rustup     (or https://rustup.rs)\n"
+            "  2. Install the Android targets (PowerShell):\n"
+            "       rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android\n"
+            "  3. Restart Android Studio (File > Invalidate Caches / Restart), then Rebuild.")
+    endif()
+    message(STATUS "talia: cargo found at ${CARGO_EXE}")
+
+    # Fail early with a clear message if the Android target is missing
+    # (cargo's own "can't find crate for core" is cryptic).
+    get_filename_component(CARGO_BIN_DIR "${CARGO_EXE}" DIRECTORY)
+    find_program(RUSTUP_EXE rustup HINTS "${CARGO_BIN_DIR}" "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin")
+    if(RUSTUP_EXE)
+        execute_process(
+            COMMAND "${RUSTUP_EXE}" target list --installed
+            OUTPUT_VARIABLE RUSTUP_TARGETS
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE RUSTUP_RC
+            ERROR_QUIET
+        )
+        if(RUSTUP_RC EQUAL 0 AND NOT "${RUSTUP_TARGETS}" MATCHES "${RUST_TRIPLE}")
+            message(FATAL_ERROR
+                "Rust target ${RUST_TRIPLE} (${ANDROID_ABI}) is not installed.\n"
+                "Run:  rustup target add ${RUST_TRIPLE}\n"
+                "or install all Android targets at once:\n"
+                "  rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android\n"
+                "then restart Android Studio and Rebuild.")
+        endif()
     endif()
 
     # NDK clang wrapper for the target, handed to cargo in case a link step is needed.

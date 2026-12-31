@@ -125,7 +125,7 @@ fun ModelsScreen() {
 
         // ---- settings ----
         item {
-            SectionHeader(stringResource(R.string.settings_title), topPadding = 16.dp)
+            SectionHeader(stringResource(R.string.settings_title), topPadding = 16)
         }
         item {
             SettingsCard {

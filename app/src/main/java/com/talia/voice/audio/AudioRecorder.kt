@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 /** Captures mono 16 kHz PCM from the mic and emits float chunks on its own thread. */
 class AudioRecorder(private val sampleRate: Int = 16000) {
 
-    interface Callback {
+    fun interface Callback {
         fun onChunk(floats: FloatArray, rms: Float)
     }
 

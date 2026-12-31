@@ -37,5 +37,5 @@ object Fmt {
     }
 
     fun title(base: String, id: Long, ts: Long): String =
-        "$base ${fa(id)} — ${fa(SimpleDateFormat("d MMMM", Locale("fa")).format(Date(ts)))}"
+        "$base ${fa(id.toString())} — ${fa(SimpleDateFormat("d MMMM", Locale("fa")).format(Date(ts)))}"
 }

@@ -1,6 +1,7 @@
 package com.talia.voice.audio
 
 import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -79,9 +80,9 @@ object AudioImport {
                         ob.limit(info.offset + info.size)
                         val outFmt = codec.outputFormat
                         val enc = outFmt.getInteger(
-                            MediaFormat.KEY_PCM_ENCODING, MediaFormat.ENCODING_PCM_16BIT
+                            MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT
                         )
-                        val mono: ShortArray = if (enc == MediaFormat.ENCODING_PCM_FLOAT) {
+                        val mono: ShortArray = if (enc == AudioFormat.ENCODING_PCM_FLOAT) {
                             val fb = ob.order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
                             val fl = FloatArray(fb.remaining())
                             fb.get(fl)

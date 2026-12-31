@@ -50,22 +50,34 @@
 ### پیش‌نیازها
 
 - Android Studio (Ladybug یا جدیدتر) با JDK 17 + SDK 35 + NDK
-- **Rust 1.85+** (tinyasr از edition 2024 استفاده می‌کند) — https://rustup.rs
+- **Rust 1.85+** (tinyasr از edition 2024 استفاده می‌کند) — سورس‌ها داخل مخزن‌اند، فقط کامپایلر لازم است
+
+### نصب Rust (ویندوز)
+
+```powershell
+winget install Rustlang.Rustup      # یا نصب از https://rustup.rs
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+```
+
+سپس **اندروید استودیو را ببندید و دوباره باز کنید** تا PATH جدید دیده شود.
+اگر cargo روی PATH نباشد، CMake خودش مسیر پیش‌فرض rustup (`%USERPROFILE%\.cargo\bin`) را هم جستجو می‌کند؛ اگر تارگتی نصب نباشد، پیام خطای دقیق با دستور رفع نمایش داده می‌شود.
 
 ### مراحل
 
 ```bash
-# 1) نصب تارگت‌های اندروید Rust (یک‌بار)
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
-
-# 2) build — بدون هیچ دانلود یا کلون اضافه!
+# فقط Build — بدون کلون، بدون دانلود مدل!
 ./gradlew :app:assembleDebug
 # خروجی: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- **سورس tinyasr داخل مخزن است** (`native/tinyasr/`) — نیازی به کلون جداگانه یا اسکریپت setup نیست؛ CMake خودش با cargo برای هر ABI می‌سازد.
+- **سورس tinyasr داخل مخزن است** (`native/tinyasr/`) — CMake با cargo برای هر ABI می‌سازد (مسیر جایگزین: قرار دادن `libtinyasr.a` آماده در `native/prebuilt/<abi>/`، که نیاز به Rust را حذف می‌کند).
 - **مدل فارسی همراه APK است** (`app/src/main/assets/models/`) — پس از نصب، بدون اینترنت و بدون دانلود کار می‌کند.
-- اسکریپت‌های `scripts/setup-native.sh` / `scripts/build-native.sh` اختیاری‌اند (کلون مجدد / prebuild سریع‌تر).
+- اسکریپت‌های `scripts/setup-native.sh` / `scripts/build-native.sh` اختیاری‌اند.
+
+### عیب‌یابی
+
+- **`cargo was not found`** → Rust نصب نیست یا Android Studio قبل از نصب باز بوده؛ دستورهای بالا را اجرا و AS را Restart کنید.
+- **`Rust target aarch64-linux-android is not installed`** → `rustup target add ...` را طبق پیام خطا اجرا کنید.
 
 ## مدل‌ها
 
