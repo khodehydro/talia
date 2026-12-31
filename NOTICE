@@ -14,6 +14,12 @@ This product includes software developed as part of the tinyasr project:
     https://github.com/snakers4/silero-vad
 
 The tinyasr language-pack model files (models/*.tzf.gz, tinylid.bin.gz,
-tinypar.tpar.gz, silero_vad.onnx.gz) are downloaded at runtime from the
-Hugging Face repository TelegramMessenger/TinyASR and are used under the
-Apache License, Version 2.0. They are not distributed inside this repository.
+tinypar.tpar.gz, silero_vad.onnx.gz) are used under the Apache License,
+Version 2.0. The Persian pack and the essential components (silero_vad.onnx,
+tinypar.tpar, tinylid.bin) are bundled inside the APK under
+app/src/main/assets/models/; other language packs are downloaded at runtime
+from the Hugging Face repository TelegramMessenger/TinyASR.
+
+native/tinyasr/ contains a vendored copy of the tinyasr Rust sources
+(https://github.com/dkaraush/tinyasr), used under the Apache License,
+Version 2.0; see native/tinyasr/LICENSE.

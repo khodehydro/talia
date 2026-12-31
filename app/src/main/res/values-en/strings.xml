@@ -59,6 +59,7 @@
     <string name="models_packs">Language packs</string>
     <string name="models_packs_hint">Each pack is about 35 MB and downloads once; everything runs offline afterwards.</string>
     <string name="download">Download</string>
+    <string name="bundled_label">Bundled — no download</string>
     <string name="downloading">Downloading…</string>
     <string name="download_failed">Download failed</string>
     <string name="installed">Installed</string>

@@ -7,6 +7,6 @@ build/
 captures/
 .cxx/
 app/build/
-native/tinyasr/
 native/prebuilt/
+native/cargo-target/
 *.log

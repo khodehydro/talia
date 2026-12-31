@@ -20,6 +20,7 @@ object ModelCatalog {
         val langs: List<String>,
         val display: String,
         val sizeLabel: String,
+        val bundled: Boolean = false,
     )
 
     val VAD = EssentialFile("vad", "silero_vad.onnx.gz", "silero_vad.onnx", "~2 MB")
@@ -28,8 +29,21 @@ object ModelCatalog {
 
     val essentials = listOf(VAD, PARA, LID)
 
+    /**
+     * Files shipped inside the APK under assets/models/ — installed on first
+     * launch, no network needed. Persian ASR pack + all essential components.
+     */
+    val bundledFiles: List<Triple<String, String, String>> = listOf(
+        Triple("fa", "models/fa.tzf", "fa.tzf"),
+        Triple("vad", "models/silero_vad.onnx", "silero_vad.onnx"),
+        Triple("para", "models/tinypar.tpar", "tinypar.tpar"),
+        Triple("lid", "models/tinylid.bin", "tinylid.bin"),
+    )
+
+    val bundledFileIds: Set<String> = bundledFiles.map { it.first }.toSet()
+
     val packs: List<Pack> = listOf(
-        Pack("fa", "fa.tzf.gz", "fa.tzf", listOf("fa"), "فارسی", "35.8 MB"),
+        Pack("fa", "fa.tzf.gz", "fa.tzf", listOf("fa"), "فارسی", "38.2 MB", bundled = true),
         Pack("en-fa", "en-fa.tzf.gz", "en-fa.tzf", listOf("en", "fa"), "انگلیسی + فارسی", "30.1 MB"),
         Pack("en-ru-uk", "en-ru-uk.tzf.gz", "en-ru-uk.tzf", listOf("en", "ru", "uk"), "انگلیسی + روسی + اوکراینی", "33.4 MB"),
         Pack("ar", "ar.tzf.gz", "ar.tzf", listOf("ar"), "عربی (استاندارد + ۱۱ گویش)", "31.3 MB"),

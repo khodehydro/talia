@@ -28,6 +28,8 @@ class TaliaApp : Application() {
         createNotificationChannel()
         container = AppContainer(this)
         container.appScope.launch {
+            // install the bundled Persian model + essentials from APK assets (offline)
+            container.modelStore.installBundled()
             container.recordingStore.load()
         }
     }

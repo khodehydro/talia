@@ -59,6 +59,7 @@
     <string name="models_packs">بسته‌های زبان</string>
     <string name="models_packs_hint">هر بسته حدود ۳۵ مگابایت است و یک‌بار دانلود می‌شود؛ بعد از آن همه‌چیز آفلاین کار می‌کند.</string>
     <string name="download">دانلود</string>
+    <string name="bundled_label">همراه اپ — بدون دانلود</string>
     <string name="downloading">در حال دانلود…</string>
     <string name="download_failed">دانلود ناموفق بود</string>
     <string name="installed">نصب شده</string>
