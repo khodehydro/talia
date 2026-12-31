@@ -313,13 +313,13 @@ fun RecordScreen(
                 animationSpec = infiniteRepeatable(tween(40_000, easing = LinearEasing)),
                 label = "spin",
             )
-            val ringScale = if (recording) breathe * (1f + level * 0.4f) else breathe * 0.94f
+            val ringScale = if (recording) breathe * (1f + level * 2.0f) else breathe * 0.94f
             val ringAlpha = when {
                 recording -> 1f
                 busy -> 0.5f
                 else -> 0.4f
             }
-            // soft halo behind the ring
+            // soft halo behind the ring — pulses with the voice too
             Image(
                 painter = painterResource(R.drawable.glow_ring),
                 contentDescription = null,
@@ -328,7 +328,7 @@ fun RecordScreen(
                     .size(300.dp)
                     .scale(ringScale * 1.18f)
                     .rotate(spin * 0.5f)
-                    .alpha(ringAlpha * 0.35f),
+                    .alpha(ringAlpha * (0.35f + level * 2.0f).coerceAtMost(0.85f)),
             )
             Image(
                 painter = painterResource(R.drawable.glow_ring),
@@ -365,7 +365,8 @@ fun RecordScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    colorized(committedText, dim = false, startIndex = 0),
+                    committedText,
+                    color = RecTextBright,
                     fontSize = 16.sp,
                     lineHeight = 26.sp,
                     textAlign = TextAlign.Center,
@@ -374,7 +375,8 @@ fun RecordScreen(
                 if (partialText.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        colorized(partialText, dim = true, startIndex = committedText.split(" ").size),
+                        partialText,
+                        color = RecTextDim,
                         fontSize = 16.sp,
                         lineHeight = 26.sp,
                         textAlign = TextAlign.Center,
@@ -601,35 +603,6 @@ private fun FanCard(
         Spacer(Modifier.height(8.dp))
         Text(label, color = RecTextDim, fontSize = 11.sp)
     }
-}
-
-/** Colors keywords (long words / numbers) like the reference design. */
-private fun colorized(text: String, dim: Boolean, startIndex: Int): AnnotatedString {
-    if (text.isEmpty()) return AnnotatedString("")
-    val base = if (dim) RecTextDim else RecTextBright
-    val builder = AnnotatedString.Builder()
-    var accent = if (startIndex < 0) 0 else startIndex
-    text.split("\n").forEachIndexed { li, line ->
-        if (li > 0) builder.append("\n")
-        line.split(" ").forEachIndexed { wi, word ->
-            if (wi > 0) builder.append(" ")
-            if (word.isEmpty()) return@forEachIndexed
-            val isKeyword = word.length >= 5 || word.any { it.isDigit() }
-            if (isKeyword) {
-                builder.pushStyle(
-                    SpanStyle(
-                        color = RecAccents[Math.abs(accent++) % RecAccents.size],
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                )
-            } else {
-                builder.pushStyle(SpanStyle(color = base, fontWeight = if (dim) FontWeight.Normal else FontWeight.Medium))
-            }
-            builder.append(word)
-            builder.pop()
-        }
-    }
-    return builder.toAnnotatedString()
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

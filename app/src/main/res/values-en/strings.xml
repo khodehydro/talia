@@ -100,4 +100,32 @@
     <string name="cancel_body">Its audio and transcript will not be saved.</string>
     <string name="discard">Discard</string>
     <string name="ready_idle">Ready to record</string>
+
+    <!-- library & detail -->
+    <string name="items_count">notes</string>
+    <string name="no_results">Nothing found</string>
+    <string name="all_folders">All</string>
+    <string name="no_folder">No folder</string>
+    <string name="folder">Folder</string>
+    <string name="add_tag">Add tags</string>
+    <string name="new_tag_hint">Separate tags with spaces…</string>
+    <string name="tags_hint">e.g. project meeting</string>
+    <string name="save">Save</string>
+    <string name="saved_short">Saved</string>
+    <string name="edit_title">Edit note</string>
+    <string name="editor_hint">Bold: **text** · Italic: *text* · Highlight: ==text== · Checklist: “- [ ] ” · Bullet: “- ”</string>
+    <string name="tool_bold">Bold</string>
+    <string name="tool_italic">Italic</string>
+    <string name="tool_highlight">Highlight</string>
+    <string name="tool_check">Check</string>
+    <string name="tool_bullet">Bullet</string>
+    <string name="add_bookmark">Bookmark</string>
+    <string name="bookmark_added">Bookmark added</string>
+    <string name="sync_hint">Tap any word to jump to that moment</string>
+    <string name="export_txt">Plain text (TXT)</string>
+    <string name="export_md">Markdown (MD)</string>
+    <string name="export_docx">Word (DOCX)</string>
+    <string name="export_pdf">PDF (Jalali date, page numbers)</string>
+    <string name="export_zip">ZIP package (audio + text + images)</string>
+    <string name="export_failed">Export failed</string>
 </resources>

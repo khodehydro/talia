@@ -100,4 +100,32 @@
     <string name="cancel_body">صدا و متن آن ذخیره نمی‌شوند.</string>
     <string name="discard">لغو می‌کنم</string>
     <string name="ready_idle">آمادهٔ ضبط</string>
+
+    <!-- library & detail -->
+    <string name="items_count">یادداشت</string>
+    <string name="no_results">چیزی پیدا نشد</string>
+    <string name="all_folders">همه</string>
+    <string name="no_folder">بدون پوشه</string>
+    <string name="folder">پوشه</string>
+    <string name="add_tag">افزودن برچسب</string>
+    <string name="new_tag_hint">برچسب‌ها را با فاصله جدا کنید…</string>
+    <string name="tags_hint">مثلاً: جلسه مهم پروژه</string>
+    <string name="save">ذخیره</string>
+    <string name="saved_short">ذخیره شد</string>
+    <string name="edit_title">ویرایش یادداشت</string>
+    <string name="editor_hint">بولد: **متن** · ایتالیک: *متن* · هایلایت: ==متن== · چک‌لیست: «- [ ] » و بولت: «- »</string>
+    <string name="tool_bold">بولد</string>
+    <string name="tool_italic">ایتالیک</string>
+    <string name="tool_highlight">هایلایت</string>
+    <string name="tool_check">چک‌لیست</string>
+    <string name="tool_bullet">بولت</string>
+    <string name="add_bookmark">نشانک</string>
+    <string name="bookmark_added">نشانک ثبت شد</string>
+    <string name="sync_hint">برای پرش در صدا، روی هر کلمه بزنید</string>
+    <string name="export_txt">متن ساده (TXT)</string>
+    <string name="export_md">مارک‌داون (MD)</string>
+    <string name="export_docx">ورد (DOCX)</string>
+    <string name="export_pdf">PDF (تاریخ شمسی و شمارهٔ صفحه)</string>
+    <string name="export_zip">بستهٔ ZIP (صدا + متن + تصاویر)</string>
+    <string name="export_failed">خروجی گرفتن ناموفق بود</string>
 </resources>

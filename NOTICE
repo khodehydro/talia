@@ -23,3 +23,10 @@ from the Hugging Face repository TelegramMessenger/TinyASR.
 native/tinyasr/ contains a vendored copy of the tinyasr Rust sources
 (https://github.com/dkaraush/tinyasr), used under the Apache License,
 Version 2.0; see native/tinyasr/LICENSE.
+
+Fonts bundled in app/src/main/res/font/, both under the SIL Open Font
+License 1.1:
+  * Estedad — Persian variable font by Amin Abedi
+    (https://github.com/aminabedi68/Estedad)
+  * Inter — Latin variable font by Rasmus Andersson
+    (https://github.com/rsms/inter)

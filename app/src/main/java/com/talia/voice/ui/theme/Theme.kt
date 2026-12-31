@@ -53,6 +53,7 @@ private val LightColors = lightColorScheme(
 fun TaliaTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (dark) DarkColors else LightColors,
+        typography = StudioTypography,
         content = content,
     )
 }
