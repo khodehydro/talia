@@ -35,22 +35,36 @@ else()
         message(FATAL_ERROR "Unsupported ABI: ${ANDROID_ABI}")
     endif()
 
-    # Rust toolchain discovery: try PATH first, then rustup's default install
-    # locations (%USERPROFILE%\.cargo\bin on Windows), which Android Studio's
-    # Gradle daemon often misses because it inherits the PATH of the IDE
-    # process rather than the shell.
-    find_program(CARGO_EXE cargo)
-    if(NOT CARGO_EXE)
-        if(WIN32)
-            find_program(CARGO_EXE cargo
-                PATHS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
-                NO_DEFAULT_PATH)
-        else()
-            find_program(CARGO_EXE cargo
-                PATHS "$ENV{HOME}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
-                NO_DEFAULT_PATH)
+    # ---- Rust discovery ----
+    # app/build.gradle.kts locates cargo reliably (JVM user.home probing) and
+    # passes it here as -DCARGO_EXE=<abs path>, so CMake does not depend on the
+    # Gradle daemon's (often broken) environment. A previously failed configure
+    # can also leave CARGO_EXE=<var>-NOTFOUND cached, which stops find_program
+    # from re-searching — that stale state is cleared below.
+    if(DEFINED CACHE{CARGO_EXE} AND NOT "${CARGO_EXE}" STREQUAL "" AND NOT "${CARGO_EXE}" MATCHES "-NOTFOUND$")
+        set(CARGO_EXE_GIVEN TRUE)
+        if(NOT EXISTS "${CARGO_EXE}")
+            message(FATAL_ERROR
+                "talia: cargo was set to '${CARGO_EXE}' but this file does not exist.\n"
+                "Check the -DCARGO_EXE argument (Gradle property talia.cargo, env TALIA_CARGO,\n"
+                "or cargo.path in local.properties) and try again.")
+        endif()
+    else()
+        unset(CARGO_EXE CACHE)
+        find_program(CARGO_EXE cargo)
+        if(NOT CARGO_EXE)
+            if(WIN32)
+                find_program(CARGO_EXE cargo
+                    PATHS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
+                    NO_DEFAULT_PATH)
+            else()
+                find_program(CARGO_EXE cargo
+                    PATHS "$ENV{HOME}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
+                    NO_DEFAULT_PATH)
+            endif()
         endif()
     endif()
+
     if(NOT CARGO_EXE)
         message(FATAL_ERROR
             "cargo (the Rust build tool) was not found.\n"
@@ -60,13 +74,18 @@ else()
             "       winget install Rustlang.Rustup     (or https://rustup.rs)\n"
             "  2. Install the Android targets (PowerShell):\n"
             "       rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android\n"
-            "  3. Restart Android Studio (File > Invalidate Caches / Restart), then Rebuild.")
+            "  3. Restart Android Studio completely, then Rebuild.\n"
+            "  4. If it is still not found, point Gradle at cargo directly — add\n"
+            "         cargo.path=C:\\Users\\<you>\\.cargo\\bin\\cargo.exe\n"
+            "     to local.properties (or run Gradle with\n"
+            "         -Ptalia.cargo=\"C:\\Users\\<you>\\.cargo\\bin\\cargo.exe\").")
     endif()
-    message(STATUS "talia: cargo found at ${CARGO_EXE}")
+    message(STATUS "talia: cargo = ${CARGO_EXE}")
 
     # Fail early with a clear message if the Android target is missing
     # (cargo's own "can't find crate for core" is cryptic).
     get_filename_component(CARGO_BIN_DIR "${CARGO_EXE}" DIRECTORY)
+    unset(RUSTUP_EXE CACHE)
     find_program(RUSTUP_EXE rustup HINTS "${CARGO_BIN_DIR}" "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin")
     if(RUSTUP_EXE)
         execute_process(
@@ -108,7 +127,7 @@ else()
         COMMAND ${CMAKE_COMMAND} -E env
             "CARGO_TARGET_DIR=${CARGO_TARGET_DIR}"
             "${RUST_TARGET_ENV}=${NDK_WRAPPER}"
-            ${CARGO_EXE} build --release
+            "${CARGO_EXE}" build --release
                 --manifest-path "${TINYASR_ROOT}/Cargo.toml"
                 --features c-api
                 --target ${RUST_TRIPLE}
