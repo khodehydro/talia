@@ -1,4 +1,5 @@
 import java.io.File
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -9,75 +10,78 @@ plugins {
 
 // ---- Rust (cargo) discovery for building the vendored tinyasr engine ----
 //
-// Android Studio's Gradle daemon can run with a stale or minimal PATH, and
-// CMake's $ENV{...} lookups inherit that environment, so cargo often can't be
-// found even right after installing Rust. We therefore probe rustup's standard
-// install locations through JVM/system properties (independent of environment
-// variables) before falling back to a PATH lookup.
+// Android Studio's Gradle daemon can run with a stale or minimal environment,
+// so CMake's own lookups often miss cargo. This top-level script code (written
+// without helper functions or non-local returns, which Gradle KTS does not
+// allow) probes rustup's standard install locations and hands the absolute
+// path to CMake as -DCARGO_EXE=...
 //
 // Overrides, in order:
-//   * Gradle property:  ./gradlew -Ptalia.cargo="C:\path\to\cargo.exe"
+//   * Gradle property:  ./gradlew -Ptalia.cargo="C:/path/to/cargo.exe"
 //   * Environment var:  TALIA_CARGO
-//   * local.properties: cargo.path=C:\path\to\cargo.exe
-fun findCargoExe(): String? {
-    providers.gradleProperty("talia.cargo").orNull?.trim()?.takeIf { it.isNotEmpty() }?.let { p ->
-        if (File(p).exists()) return File(p).absolutePath
-        println("talia: WARNING -Ptalia.cargo=$p does not exist")
-    }
-    System.getenv("TALIA_CARGO")?.trim()?.takeIf { it.isNotEmpty() }?.let { p ->
-        if (File(p).exists()) return File(p).absolutePath
-    }
-    File(rootDir, "local.properties").takeIf { it.exists() }?.let { propsFile ->
-        runCatching {
-            val props = java.util.Properties()
-            propsFile.inputStream().use { props.load(it) }
-            props.getProperty("cargo.path")?.trim()?.takeIf { it.isNotEmpty() }?.let { p ->
-                val f = File(p)
-                if (f.exists()) return f.absolutePath
-                println("talia: WARNING local.properties cargo.path=$p does not exist")
-            }
-        }
-    }
+//   * local.properties: cargo.path=C:/Users/<you>/.cargo/bin/cargo.exe
 
-    val isWindows = System.getProperty("os.name").lowercase().contains("windows")
-    val exeNames = if (isWindows) listOf("cargo.exe", "cargo.bat", "cargo.cmd") else listOf("cargo")
-    val home = System.getProperty("user.home")
+val cargoProperty = providers.gradleProperty("talia.cargo").orNull?.trim()?.takeIf { it.isNotEmpty() }
+val cargoEnv = System.getenv("TALIA_CARGO")?.trim()?.takeIf { it.isNotEmpty() }
 
-    val dirs = mutableListOf<String>()
-    System.getenv("CARGO_HOME")?.trim()?.takeIf { it.isNotEmpty() }?.let { dirs.add("$it${File.separator}bin") }
-    System.getenv("USERPROFILE")?.trim()?.takeIf { it.isNotEmpty() }?.let { dirs.add("$it${File.separator}.cargo${File.separator}bin") }
-    System.getenv("HOME")?.trim()?.takeIf { it.isNotEmpty() }?.let { dirs.add("$it/.cargo/bin") }
-    // user.home is always set correctly by the JVM, even in daemons with a
-    // stripped environment — this is the primary probe.
-    dirs.add("$home${File.separator}.cargo${File.separator}bin")
+val localProps = Properties()
+val localPropsFile = File(rootDir, "local.properties")
+if (localPropsFile.exists()) {
+    runCatching { localPropsFile.inputStream().use { localProps.load(it) } }
+}
+val cargoFromLocal = localProps.getProperty("cargo.path")?.trim()?.takeIf { it.isNotEmpty() }
 
-    for (dir in dirs) {
-        for (name in exeNames) {
-            val f = File(dir, name)
-            if (f.exists()) return f.absolutePath
-        }
+val cargoCandidates = mutableListOf<String>()
+cargoProperty?.let { cargoCandidates.add(it) }
+cargoEnv?.let { cargoCandidates.add(it) }
+cargoFromLocal?.let { cargoCandidates.add(it) }
+
+val isWindows = System.getProperty("os.name").lowercase().contains("windows")
+val cargoNames = if (isWindows) listOf("cargo.exe", "cargo.bat", "cargo.cmd") else listOf("cargo")
+
+// rustup's default install location: %USERPROFILE%\.cargo\bin.
+// user.home is always set correctly by the JVM, even in stripped daemons.
+val cargoHomeDirs = mutableListOf<String>()
+System.getenv("CARGO_HOME")?.trim()?.takeIf { it.isNotEmpty() }?.let { cargoHomeDirs.add("$it/bin") }
+System.getProperty("user.home")?.let { cargoHomeDirs.add("$it/.cargo/bin") }
+System.getenv("USERPROFILE")?.trim()?.takeIf { it.isNotEmpty() }?.let { cargoHomeDirs.add("$it/.cargo/bin") }
+for (dir in cargoHomeDirs) {
+    for (name in cargoNames) {
+        cargoCandidates.add(File(dir, name).absolutePath)
     }
-    return runCatching {
-        val cmd = if (isWindows) listOf("cmd.exe", "/c", "where", "cargo") else listOf("which", "cargo")
-        val proc = ProcessBuilder(cmd).redirectErrorStream(true).start()
-        val out = proc.inputStream.readBytes().decodeToString()
-        proc.waitFor()
-        out.lineSequence()
-            .map { it.trim() }
-            .firstOrNull { it.isNotBlank() && File(it).exists() }
-    }.getOrNull()
 }
 
-val cargoExe = findCargoExe()
-if (cargoExe != null) {
-    println("talia: cargo (Rust) found at: $cargoExe")
+// Last resort: ask the OS where cargo is (works even without PATH in CMake,
+// because the Gradle daemon usually has a fuller PATH than CMake sees).
+runCatching {
+    val cmd = if (isWindows) listOf("cmd.exe", "/c", "where", "cargo") else listOf("which", "cargo")
+    val proc = ProcessBuilder(cmd).redirectErrorStream(true).start()
+    val out = proc.inputStream.readBytes().decodeToString()
+    proc.waitFor()
+    out
+}.getOrNull()?.lineSequence()?.forEach { line ->
+    val t = line.trim()
+    if (t.isNotEmpty()) cargoCandidates.add(t)
+}
+
+val cargoFile: File? = cargoCandidates.map { File(it) }.firstOrNull { it.exists() }
+
+if (cargoFile != null) {
+    println("talia: cargo (Rust) found at: ${cargoFile.absolutePath}")
 } else {
+    val tried = cargoProperty ?: cargoEnv ?: cargoFromLocal
+    if (tried != null) {
+        println(
+            "talia: WARNING - cargo was pointed at '$tried' (Gradle property talia.cargo, env TALIA_CARGO, " +
+                "or local.properties cargo.path) but that file does not exist. Falling back to automatic discovery."
+        )
+    }
     println(
         "talia: cargo (Rust) was NOT found. The native tinyasr build will fail with instructions.\n" +
-            "    Install Rust 1.85+ (https://rustup.rs), then:\n" +
+            "    Install Rust 1.85+ (https://rustup.rs), then run:\n" +
             "    rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android\n" +
-            "    and restart Android Studio. Or point Gradle at cargo directly:\n" +
-            "    add  cargo.path=C:\\Users\\<you>\\.cargo\\bin\\cargo.exe  to local.properties"
+            "    and restart Android Studio. Or point Gradle at cargo directly - add this line to local.properties:\n" +
+            "    cargo.path=C:/Users/<you>/.cargo/bin/cargo.exe"
     )
 }
 
@@ -99,8 +103,8 @@ android {
             cmake {
                 // Hand the discovered cargo path straight to CMake so it does
                 // not depend on the (often broken) daemon environment at all.
-                cargoExe?.also { cargo ->
-                    arguments += "-DCARGO_EXE=$cargo"
+                cargoFile?.let { cargo ->
+                    arguments += "-DCARGO_EXE=${cargo.absolutePath}"
                 }
             }
         }
