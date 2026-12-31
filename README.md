@@ -1,1 +1,127 @@
-# talia
+# تالیا (Talia) 🎙️
+
+**ضبط صدا و تبدیل گفتار به متن، کاملاً آفلاین، با موتور tinyasr تلگرام**
+
+---
+
+تالیا یک اپ اندروید ضبط صدا و ترنسکریپت آفلاین است که از **tinyasr** تلگرام استفاده می‌کند:
+مدل‌های Zipformer کوانتیزه‌شدهٔ INT4 (~۳۵ مگابایت برای هر زبان) که کاملاً روی CPU گوشی اجرا می‌شوند — بدون اینترنت، بدون سرور، بدون اینکه حتی یک بایت صدا از دستگاه خارج شود.
+
+## ویژگی‌ها
+
+- 🎤 **ضبط با ترنسکریپت زنده** — متن همزمان با صحبت، در حال جریان (streaming) نمایش داده می‌شود
+- ✨ **گذار دوم (second pass)** — بعد از پایان ضبط، متن با decode کامل‌زمینه‌ای و beam search بازنویسی و بهبود می‌یابد
+- 🌐 **۷۵ زبان** — بستهٔ پیش‌فرض فارسی (WER ۵.۵٪ روی FLEURS)، انگلیسی، عربی، ترکی، روسی و…
+- 🔎 **تشخیص خودکار زبان** با tinylid (فقط با ۴ مگابایت)
+- 📑 **پاراگراف‌بندی، نقطه‌گذاری و Timestamp کلمه‌به‌کلمه** به‌صورت خودکار (tinypar + خروجی مدل)
+- 📁 **وارد کردن فایل صوتی** — mp3 / m4a / wav / ogg را با MediaCodec دیکد و ترنسکریپت کن
+- 📤 **خروجی SRT، کپی و اشتراک‌گذاری متن**، اشتراک فایل صوتی
+- 🌙 رابط کاربری فارسی و راست‌به‌چپ با Material 3، تم تیره/روشن
+- 🛡️ سرویس Foreground برای ادامهٔ ضبط خارج از اپ
+
+## معماری
+
+```
+┌───────────────────── Android (Kotlin + Compose) ─────────────────────┐
+│  RecordService (foreground)                                          │
+│   ├─ AudioRecorder        ← AudioRecord 16kHz mono PCM               │
+│   ├─ StreamingTranscriber ← جلسهٔ زنده tinyasr (متن لحظه‌ای)          │
+│   └─ WavWriter → recordings/*.wav                                   │
+│  RecognitionEngine                                                   │
+│   ├─ مدل .tzf + silero VAD + tinypar (از filesDir/models)           │
+│   ├─ tinyasr_file (pass دوم، beam=4) روی فایل‌های ضبط‌شده            │
+│   └─ tinylid برای تشخیص زبان گفتار                                   │
+│  ModelStore   ← دانلود از HuggingFace + gunzip استریمی               │
+│  RecordingStore ← متادیتا و متن ضبط‌ها (JSON)                        │
+└──────────────────────────────────────────────────────────────────────┘
+                    │ JNI (libtalia.so)
+        ┌───────────┴───────────┐
+        │  tinyasr (Rust, C API) │  SIMD برای ARM (NEON/dotprod/i8mm)
+        │  ~120MB RAM برای مدل   │  ~48x real-time روی Snapdragon
+        └───────────────────────┘
+```
+
+- **زنده (streaming):** هر ۱۰۰ms صدا به `tinyasr_session_push` می‌رود؛ رویدادهای `commit`/`partial`/`eou` به‌صورت JSON برمی‌گردند و در UI رندر می‌شوند.
+- **گذار دوم:** پس از پایان ضبط، فایل WAV با `tinyasr_file_*` (beam=4) باز decode می‌شود — دقیق‌تر، با پاراگراف‌بندی tinypar. پیشرفت در UI نمایش داده می‌شود.
+- **تشخیص زبان («خودکار»):** ۳ ثانیهٔ اول باfer می‌شود، `tinylid_detect` روی زبان‌های نصب‌شده تصمیم می‌گیرد و سپس session با همان زبان ساخته می‌شود.
+
+## ساخت
+
+### پیش‌نیازها
+
+- Android Studio (Ladybug یا جدیدتر) یا JDK 17 + Android SDK 35 + NDK
+- Rust (rustup) — فقط برای build شدن کد native
+
+### مراحل
+
+```bash
+# 1) دریافت سورس tinyasr + نصب تارگت‌های اندرویدِ Rust
+./scripts/setup-native.sh
+
+# 2) (اختیاری ولی سریع‌تر) prebuild تمام ABIها
+./scripts/build-native.sh
+
+# 3) build
+./gradlew :app:assembleDebug
+# خروجی: app/build/outputs/apk/debug/app-debug.apk
+```
+
+اگر prebuild نکنید، CMake خودش `cargo build` را برای هر ABI اجرا می‌کند.
+برای انتشار release، امضا را در `app/build.gradle.kts` اضافه کنید.
+
+## مدل‌ها
+
+مدل‌ها در اولین استفاده از [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) دانلود و در `filesDir/models/` ذخیره می‌شوند:
+
+| فایل | حجم | نقش |
+|---|---|---|
+| `fa.tzf.gz` | ۳۵.۸ MB | فارسی (FLEURS WER 5.5٪، CV17 11.7٪) |
+| `en-fa.tzf.gz` | ۳۰.۱ MB | انگلیسی + فارسی |
+| `en-ru-uk.tzf.gz` | ۳۳.۴ MB | انگلیسی + روسی + اوکراینی |
+| `ar.tzf.gz` | ۳۱.۳ MB | عربی (استاندارد + ۱۱ گویش) |
+| `tr-az.tzf.gz` | ۳۱.۳ MB | ترکی + آذربایجانی |
+| `en-es-it-pt.tzf.gz` | ۳۲.۲ MB | انگلیسی + اسپانیایی + ایتالیایی + پرتغالی |
+| `fr-de.tzf.gz` | ۳۲.۳ MB | فرانسوی + آلمانی |
+| `hi-mr-ur.tzf.gz` | ۳۱.۸ MB | هندی + مراتی + اردو |
+| `zh.tzf.gz` | ۳۷.۲ MB | چینی (ساده و سنتی) |
+| `silero_vad.onnx.gz` | ۱.۹ MB | تشخیص گفتار (اجباری) |
+| `tinypar.tpar.gz` | ۰.۷ MB | پاراگراف‌بندی خودکار |
+| `tinylid.bin.gz` | ۳.۹ MB | تشخیص زبان گفتار (۷۸ زبان) |
+
+افزودن بستهٔ جدید: به `ModelCatalog.kt` یک `Pack` اضافه کنید (نام فایل دقیقاً مطابق مخزن HF باشد).
+
+## حریم خصوصی
+
+- صدا و متن **هرگز از دستگاه خارج نمی‌شود** — تنها ترافیک شبکه، دانلود یک‌بارهٔ مدل‌ها از HuggingFace است.
+- ضبط در سرویس Foreground با نوع `microphone` انجام می‌شود؛ متن‌ها به‌صورت محلی در `recordings.json` ذخیره می‌شوند.
+
+## ساختار پروژه
+
+```
+cpp/                 → JNI bridge (C) + CMake
+  tinyasr_jni.c      → پل بین Kotlin و C API مربع tinyasr
+app/src/main/java/com/talia/voice/
+  native/TaliaNative.kt     → بایندینگ‌های JNI
+  engine/                   → AsrEvents (پارس JSON رویدادها)، RecognitionEngine، StreamingTranscriber
+  audio/                    → AudioRecorder، WavWriter، AudioImport (MediaCodec)
+  data/                     → ModelCatalog، ModelStore (دانلود)، RecordingStore، Prefs (DataStore)
+  service/RecordService.kt  → سرویس Foreground ضبط
+  ui/                       → Compose: Record / Library / Models + تم
+scripts/                    → setup-native.sh / build-native.sh
+```
+
+## لایسنس
+
+- کد تالیا: **Apache License 2.0** (فایل [LICENSE](LICENSE) و [NOTICE](NOTICE))
+- tinyasr و مدل‌ها: Apache License 2.0 (از ۲۹ دسامبر ۲۰۲۶؛ قبلاً GPL-3.0)
+- Silero VAD: MIT
+
+---
+
+## English summary
+
+**Talia** is an Android offline voice recorder + transcriber built on Telegram's **tinyasr** (INT4 Zipformer, ~35 MB/language, 75 languages, Apache-2.0). Kotlin + Jetpack Compose UI (Persian-first, RTL), a foreground recording service with live streaming transcription, a full-context beam second pass over finished WAVs, tinylid automatic language ID, tinypar paragraphing, MediaCodec-based audio-file import, SRT export, and on-demand model downloads from Hugging Face. The JNI bridge lives in `cpp/tinyasr_jni.c`; Rust sources are fetched by `scripts/setup-native.sh` and built via CMake/cargo or the prebuilt path in `scripts/build-native.sh`.
+
+Build: `./scripts/setup-native.sh && ./gradlew :app:assembleDebug` (JDK 17, SDK 35, NDK, Rust with Android targets).
+
+Licensed Apache-2.0.
