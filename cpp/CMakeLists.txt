@@ -76,9 +76,9 @@ else()
             "       rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android\n"
             "  3. Restart Android Studio completely, then Rebuild.\n"
             "  4. If it is still not found, point Gradle at cargo directly — add\n"
-            "         cargo.path=C:\\Users\\<you>\\.cargo\\bin\\cargo.exe\n"
+            "         cargo.path=C:/Users/<you>/.cargo/bin/cargo.exe\n"
             "     to local.properties (or run Gradle with\n"
-            "         -Ptalia.cargo=\"C:\\Users\\<you>\\.cargo\\bin\\cargo.exe\").")
+            "         -Ptalia.cargo=\"C:/Users/<you>/.cargo/bin/cargo.exe\").")
     endif()
     message(STATUS "talia: cargo = ${CARGO_EXE}")
 

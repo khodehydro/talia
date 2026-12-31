@@ -76,9 +76,10 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 
 ### عیب‌یابی
 
-- **بعد از نصب Rust هم `cargo was not found` دیدید** → کش قبلی CMake خراب شده: اندروید استودیو را ببندید و پوشه‌های `app\.cxx` و `app\build` را حذف کنید، دوباره باز و Rebuild کنید. از این کامیت به بعد، Gradle خودش cargo را در `%USERPROFILE%\.cargo\bin` پیدا و مستقیم به CMake می‌دهد — در ابتدای خروجی Build خط `talia: cargo (Rust) found at: ...` را می‌بینید.
+- **بعد از نصب Rust هم `cargo was not found` دیدید** → کش قبلی CMake خراب شده: اندروید استودیو را ببندید و پوشه‌های `app\.cxx` و `app\build` را حذف کنید، دوباره باز و Rebuild کنید. Gradle خودش cargo را در `%USERPROFILE%\.cargo\bin` پیدا و مستقیم به CMake می‌دهد — در ابتدای خروجی Build خط `talia: cargo (Rust) found at: ...` را می‌بینید.
 - **راه مستقیم (بدون تکیه بر PATH):** فایل `local.properties` (کنار settings.gradle) را باز کنید و اضافه کنید:
-  `cargo.path=C:\\Users\\Hamid\\.cargo\\bin\\cargo.exe`
+  `cargo.path=C:/Users/Hamid/.cargo/bin/cargo.exe`
+  (از اسلش معمولی `/` استفاده کنید؛ نیازی به `\\` نیست)
 - **`rustup` بعد از `winget install` شناخته نشد** → پنجرهٔ PowerShell را ببندید و **دوباره باز کنید** (PATH فقط در ترمینال جدید اعمال می‌شود). میان‌بر سریع‌تر: همین پوشه را در PowerShell باز کنید و `.\scripts\setup-windows.ps1` را اجرا کنید — rustup را پیدا/نصب می‌کند، تارگت‌ها را اضافه می‌کند و نسخه‌ها را چاپ می‌کند.
 - **`Rust target aarch64-linux-android is not installed`** → `rustup target add ...` را طبق پیام خطا اجرا کنید.
 - برای اطمینان می‌توانید خارج از Android Studio هم بیلد بگیرید: `.\gradlew :app:assembleDebug` در PowerShell همان پوشه.
