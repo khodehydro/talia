@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +57,6 @@ fun ModelsScreen() {
     val installedEssentials by container.modelStore.installedEssentials.collectAsStateWithLifecycle()
     val downloads by container.modelStore.downloads.collectAsStateWithLifecycle()
 
-    val themePref by container.prefs.theme.collectAsStateWithLifecycle(0)
     val fastDecode by container.prefs.fastDecode.collectAsStateWithLifecycle(false)
     val keepAudio by container.prefs.keepAudio.collectAsStateWithLifecycle(true)
     val langPref by container.prefs.langPref.collectAsStateWithLifecycle("auto")
@@ -64,6 +64,7 @@ fun ModelsScreen() {
     LazyColumn(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -126,29 +127,6 @@ fun ModelsScreen() {
         // ---- settings ----
         item {
             SectionHeader(stringResource(R.string.settings_title), topPadding = 16)
-        }
-        item {
-            SettingsCard {
-                Text(stringResource(R.string.setting_theme), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = themePref == 0,
-                        onClick = { scope.launch { container.prefs.setTheme(0) } },
-                        label = { Text(stringResource(R.string.theme_system)) },
-                    )
-                    FilterChip(
-                        selected = themePref == 1,
-                        onClick = { scope.launch { container.prefs.setTheme(1) } },
-                        label = { Text(stringResource(R.string.theme_dark)) },
-                    )
-                    FilterChip(
-                        selected = themePref == 2,
-                        onClick = { scope.launch { container.prefs.setTheme(2) } },
-                        label = { Text(stringResource(R.string.theme_light)) },
-                    )
-                }
-            }
         }
         item {
             SettingsCard {
