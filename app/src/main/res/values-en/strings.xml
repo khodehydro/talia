@@ -91,4 +91,13 @@
 
     <string name="error_generic">Something went wrong: %1$s</string>
     <string name="dismiss">OK</string>
+
+    <string name="voice_note">Voice note</string>
+    <string name="pause_btn">Pause</string>
+    <string name="resume_btn">Resume</string>
+    <string name="cancel_record">Discard recording</string>
+    <string name="cancel_confirm">Discard this recording?</string>
+    <string name="cancel_body">Its audio and transcript will not be saved.</string>
+    <string name="discard">Discard</string>
+    <string name="ready_idle">Ready to record</string>
 </resources>

@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,38 +28,42 @@ import com.talia.voice.ui.record.RecordScreen
 
 @Composable
 fun AppRoot() {
-    val container = LocalAppContainer.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val phase by RecordingBus.phase.collectAsStateWithLifecycle()
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tab == 0,
-                    onClick = { tab = 0 },
-                    icon = { Icon(Icons.Filled.Mic, contentDescription = null) },
-                    label = { Text(stringResource(R.string.tab_record)) },
-                )
-                NavigationBarItem(
-                    selected = tab == 1,
-                    onClick = { tab = 1 },
-                    icon = { Icon(Icons.Filled.LibraryMusic, contentDescription = null) },
-                    label = { Text(stringResource(R.string.tab_library)) },
-                )
-                NavigationBarItem(
-                    selected = tab == 2,
-                    onClick = { tab = 2 },
-                    icon = { Icon(Icons.Filled.CloudDownload, contentDescription = null) },
-                    label = { Text(stringResource(R.string.tab_models)) },
-                )
+            // the record screen is immersive (black, edge-to-edge) like the
+            // reference design; the tab bar only shows on the other screens.
+            if (tab != 0) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { tab = 0 },
+                        icon = { Icon(Icons.Filled.GraphicEq, contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_record)) },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 1,
+                        onClick = { tab = 1 },
+                        icon = { Icon(Icons.Filled.LibraryMusic, contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_library)) },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 2,
+                        onClick = { tab = 2 },
+                        icon = { Icon(Icons.Filled.CloudDownload, contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_models)) },
+                    )
+                }
             }
         },
     ) { pad ->
         Box(Modifier.padding(pad)) {
             when (tab) {
                 0 -> RecordScreen(
-                    onGoToModels = { tab = 2 },
+                    onOpenLibrary = { tab = 1 },
+                    onOpenModels = { tab = 2 },
                     phase = phase,
                 )
                 1 -> LibraryScreen()

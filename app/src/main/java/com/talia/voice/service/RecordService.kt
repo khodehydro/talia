@@ -52,6 +52,11 @@ class RecordService : Service() {
     private var startedAt = 0L
 
     @Volatile
+    private var paused = false
+    private var accumulatedMs = 0L
+    private var lastResumeAt = 0L
+
+    @Volatile
     private var beam = 0
 
     private val stopping = AtomicBoolean(false)
@@ -61,13 +66,16 @@ class RecordService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> startRecording()
-            ACTION_STOP -> stopRecording()
+            ACTION_STOP -> stopRecording(save = true)
+            ACTION_CANCEL -> stopRecording(save = false)
+            ACTION_PAUSE -> togglePause(true)
+            ACTION_RESUME -> togglePause(false)
         }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        if (RecordingBus.phase.value != RecordingBus.Phase.Idle) stopRecording()
+        if (RecordingBus.phase.value != RecordingBus.Phase.Idle) stopRecording(save = false)
         super.onDestroy()
     }
 
@@ -90,24 +98,45 @@ class RecordService : Service() {
         val ch = Channel<FloatArray>(Channel.UNLIMITED)
         channel = ch
         startedAt = System.currentTimeMillis()
+        paused = false
+        accumulatedMs = 0L
+        lastResumeAt = startedAt
 
         val rec = AudioRecorder()
         recorder = rec
         val started = runCatching {
             rec.start { floats, rms ->
-                w.write(floats)
-                RecordingBus.level.value = rms
-                RecordingBus.elapsedMs.value = System.currentTimeMillis() - startedAt
-                ch.trySend(floats)
+                if (!paused) {
+                    w.write(floats)
+                    RecordingBus.level.value = rms
+                    RecordingBus.elapsedMs.value = accumulatedMs + (System.currentTimeMillis() - lastResumeAt)
+                    ch.trySend(floats)
+                }
             }
         }.getOrDefault(false)
         if (!started) {
             RecordingBus.error.value = "microphone"
-            stopRecording()
+            stopRecording(save = false)
             return
         }
 
+        RecordingBus.phase.value = RecordingBus.Phase.Recording
         consumeJob = container.appScope.launch { consumeLoop(ch) }
+    }
+
+    private fun togglePause(p: Boolean) {
+        if (RecordingBus.phase.value != RecordingBus.Phase.Recording) return
+        if (p == paused) return
+        if (p) {
+            accumulatedMs += System.currentTimeMillis() - lastResumeAt
+            paused = true
+            RecordingBus.paused.value = true
+            RecordingBus.level.value = 0f
+        } else {
+            paused = false
+            lastResumeAt = System.currentTimeMillis()
+            RecordingBus.paused.value = false
+        }
     }
 
     private suspend fun consumeLoop(ch: Channel<FloatArray>) {
@@ -170,9 +199,15 @@ class RecordService : Service() {
 
     // ---------------- stop ----------------
 
-    private fun stopRecording() {
+    private fun stopRecording(save: Boolean) {
         if (!stopping.compareAndSet(false, true)) return
         if (RecordingBus.phase.value == RecordingBus.Phase.Idle) return
+
+        if (paused) {
+            paused = false
+            RecordingBus.paused.value = false
+        }
+        accumulatedMs += System.currentTimeMillis() - lastResumeAt
 
         runCatching { recorder?.stop() }
         recorder = null
@@ -201,6 +236,12 @@ class RecordService : Service() {
 
         stopForegroundCompat()
         stopSelf()
+
+        if (!save) {
+            f?.delete()
+            RecordingBus.reset()
+            return
+        }
 
         if (f != null && duration > 250) {
             val created = startedAt
@@ -294,6 +335,9 @@ class RecordService : Service() {
     companion object {
         const val ACTION_START = "com.talia.voice.action.START"
         const val ACTION_STOP = "com.talia.voice.action.STOP"
+        const val ACTION_CANCEL = "com.talia.voice.action.CANCEL"
+        const val ACTION_PAUSE = "com.talia.voice.action.PAUSE"
+        const val ACTION_RESUME = "com.talia.voice.action.RESUME"
         private const val NOTIF_ID = 42
     }
 }
