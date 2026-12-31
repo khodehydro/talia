@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تالیا</string>
+
+    <string name="tab_record">ضبط</string>
+    <string name="tab_library">کتابخانه</string>
+    <string name="tab_models">مدل‌ها</string>
+
+    <string name="record_hint">برای شروع ضبط، دکمه را لمس کنید</string>
+    <string name="record_caption">ضبط و تبدیل گفتار به متن، کاملاً آفلاین روی گوشی شما</string>
+    <string name="mic_start">شروع ضبط</string>
+    <string name="mic_stop">پایان ضبط</string>
+    <string name="recording_now">در حال ضبط…</string>
+    <string name="preparing">در حال آماده‌سازی…</string>
+    <string name="finalizing">در حال بهبود متن (گذار دوم)…</string>
+    <string name="transcribing">در حال تبدیل به متن…</string>
+    <string name="saved">ذخیره شد ✓</string>
+    <string name="lang_auto">خودکار</string>
+    <string name="lang_detected">تشخیص: %1$s</string>
+    <string name="live_transcript">متن زنده</string>
+    <string name="recording_noun">ضبط</string>
+    <string name="imported_noun">فایل وارد‌شده</string>
+
+    <string name="permission_title">دسترسی به میکروفن</string>
+    <string name="permission_body">برای ضبط صدا، تالیا به اجازهٔ میکروفن نیاز دارد. هیچ صدایی از گوشی شما خارج نمی‌شود.</string>
+    <string name="grant_permission">اجازه می‌دهم</string>
+
+    <string name="need_model">هنوز هیچ مدل زبانی نصب نیست. از تب «مدل‌ها» یک بسته دانلود کنید.</string>
+    <string name="go_to_models">دانلود مدل</string>
+    <string name="load_failed">بارگذاری مدل ناموفق بود: %1$s</string>
+
+    <string name="library_empty">هنوز چیزی ضبط نشده</string>
+    <string name="library_empty_hint">اولین یادداشت صوتی‌ات را ضبط کن یا یک فایل صوتی وارد کن.</string>
+    <string name="search_hint">جستجو در عنوان و متن…</string>
+    <string name="import_audio">افزودن فایل صوتی</string>
+    <string name="importing">در حال وارد کردن فایل…</string>
+    <string name="import_failed">وارد کردن فایل ناموفق بود</string>
+
+    <string name="status_done">آماده</string>
+    <string name="status_transcribing">در حال تبدیل</string>
+    <string name="status_failed">ناموفق</string>
+
+    <string name="action_copy">کپی متن</string>
+    <string name="action_share_text">اشتراک متن</string>
+    <string name="action_export_srt">خروجی SRT</string>
+    <string name="action_share_audio">اشتراک فایل صوتی</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="copied">کپی شد</string>
+    <string name="deleted">حذف شد</string>
+    <string name="delete_confirm">این ضبط حذف شود؟</string>
+    <string name="delete_confirm_body">متن ترنسکریپت و فایل صوتی برای همیشه پاک می‌شوند.</string>
+    <string name="cancel">انصراف</string>
+    <string name="delete_btn">حذف</string>
+    <string name="empty_transcript">متنی ثبت نشد</string>
+
+    <string name="models_title">مدل‌ها و تنظیمات</string>
+    <string name="models_essentials">اجزای پایه (خودکار دانلود می‌شوند)</string>
+    <string name="models_packs">بسته‌های زبان</string>
+    <string name="models_packs_hint">هر بسته حدود ۳۵ مگابایت است و یک‌بار دانلود می‌شود؛ بعد از آن همه‌چیز آفلاین کار می‌کند.</string>
+    <string name="download">دانلود</string>
+    <string name="downloading">در حال دانلود…</string>
+    <string name="download_failed">دانلود ناموفق بود</string>
+    <string name="installed">نصب شده</string>
+    <string name="essential_vad">تشخیص گفتار (Silero VAD)</string>
+    <string name="essential_para">پاراگراف‌بندی خودکار (tinypar)</string>
+    <string name="essential_lid">تشخیص خودکار زبان (tinylid)</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="setting_theme">تم</string>
+    <string name="theme_system">سیستمی</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+    <string name="setting_decoding">حالت تبدیل</string>
+    <string name="decode_fast">سریع</string>
+    <string name="decode_accurate">دقیق</string>
+    <string name="setting_keep_audio">نگه‌داری فایل صوتی</string>
+    <string name="keep_audio_desc">پس از تبدیل به متن، فایل صوتی هم ذخیره بماند</string>
+    <string name="setting_auto_lang">تشخیص خودکار زبان</string>
+    <string name="auto_lang_desc">زبان گفتار از میان زبان‌های نصب‌شده تشخیص داده می‌شود (نیازمند tinylid)</string>
+
+    <string name="about_title">درباره تالیا</string>
+    <string name="about_body">موتور تشخیص گفتار: tinyasr تلگرام (Zipformer INT4، آفلاین، Apache-2.0). متن‌ها هرگز از دستگاه شما خارج نمی‌شوند.</string>
+    <string name="open_source_page">صفحهٔ پروژه tinyasr</string>
+
+    <string name="notif_channel_name">ضبط صدا</string>
+    <string name="notif_channel_desc">وقتی تالیا در حال ضبط است نشان داده می‌شود</string>
+    <string name="notif_recording">تالیا در حال ضبط صدا است…</string>
+    <string name="notif_stop">پایان</string>
+
+    <string name="error_generic">خطایی رخ داد: %1$s</string>
+    <string name="dismiss">باشه</string>
+</resources>

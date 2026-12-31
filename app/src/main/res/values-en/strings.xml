@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Talia</string>
+
+    <string name="tab_record">Record</string>
+    <string name="tab_library">Library</string>
+    <string name="tab_models">Models</string>
+
+    <string name="record_hint">Tap the button to start recording</string>
+    <string name="record_caption">Record &amp; transcribe speech — fully offline, on your phone</string>
+    <string name="mic_start">Start recording</string>
+    <string name="mic_stop">Stop recording</string>
+    <string name="recording_now">Recording…</string>
+    <string name="preparing">Preparing…</string>
+    <string name="finalizing">Refining text (second pass)…</string>
+    <string name="transcribing">Transcribing…</string>
+    <string name="saved">Saved ✓</string>
+    <string name="lang_auto">Auto</string>
+    <string name="lang_detected">Detected: %1$s</string>
+    <string name="live_transcript">Live transcript</string>
+    <string name="recording_noun">Recording</string>
+    <string name="imported_noun">Imported file</string>
+
+    <string name="permission_title">Microphone permission</string>
+    <string name="permission_body">Talia needs microphone access to record audio. Nothing ever leaves your phone.</string>
+    <string name="grant_permission">Grant access</string>
+
+    <string name="need_model">No language model installed yet. Download a pack from the «Models» tab.</string>
+    <string name="go_to_models">Download model</string>
+    <string name="load_failed">Failed to load model: %1$s</string>
+
+    <string name="library_empty">Nothing recorded yet</string>
+    <string name="library_empty_hint">Record your first voice note, or import an audio file.</string>
+    <string name="search_hint">Search titles and transcripts…</string>
+    <string name="import_audio">Import audio file</string>
+    <string name="importing">Importing file…</string>
+    <string name="import_failed">Import failed</string>
+
+    <string name="status_done">Ready</string>
+    <string name="status_transcribing">Transcribing</string>
+    <string name="status_failed">Failed</string>
+
+    <string name="action_copy">Copy text</string>
+    <string name="action_share_text">Share text</string>
+    <string name="action_export_srt">Export SRT</string>
+    <string name="action_share_audio">Share audio file</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_retry">Retry</string>
+    <string name="copied">Copied</string>
+    <string name="deleted">Deleted</string>
+    <string name="delete_confirm">Delete this recording?</string>
+    <string name="delete_confirm_body">The transcript and the audio file will be removed permanently.</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_btn">Delete</string>
+    <string name="empty_transcript">No text recognized</string>
+
+    <string name="models_title">Models &amp; settings</string>
+    <string name="models_essentials">Essential components (auto-download)</string>
+    <string name="models_packs">Language packs</string>
+    <string name="models_packs_hint">Each pack is about 35 MB and downloads once; everything runs offline afterwards.</string>
+    <string name="download">Download</string>
+    <string name="downloading">Downloading…</string>
+    <string name="download_failed">Download failed</string>
+    <string name="installed">Installed</string>
+    <string name="essential_vad">Voice activity detection (Silero VAD)</string>
+    <string name="essential_para">Automatic paragraphs (tinypar)</string>
+    <string name="essential_lid">Spoken language ID (tinylid)</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="setting_decoding">Decoding mode</string>
+    <string name="decode_fast">Fast</string>
+    <string name="decode_accurate">Accurate</string>
+    <string name="setting_keep_audio">Keep audio files</string>
+    <string name="keep_audio_desc">Keep the audio file after transcription</string>
+    <string name="setting_auto_lang">Automatic language detection</string>
+    <string name="auto_lang_desc">Detects the spoken language among installed packs (needs tinylid)</string>
+
+    <string name="about_title">About Talia</string>
+    <string name="about_body">Speech engine: Telegram\'s tinyasr (Zipformer INT4, offline, Apache-2.0). Your transcripts never leave your device.</string>
+    <string name="open_source_page">tinyasr project page</string>
+
+    <string name="notif_channel_name">Audio recording</string>
+    <string name="notif_channel_desc">Shown while Talia is recording</string>
+    <string name="notif_recording">Talia is recording audio…</string>
+    <string name="notif_stop">Stop</string>
+
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="dismiss">OK</string>
+</resources>
