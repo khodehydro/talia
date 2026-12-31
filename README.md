@@ -76,8 +76,10 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 
 ### عیب‌یابی
 
-- **`cargo was not found`** → Rust نصب نیست یا Android Studio قبل از نصب باز بوده؛ دستورهای بالا را اجرا و AS را Restart کنید.
+- **`rustup` بعد از `winget install` شناخته نشد** → پنجرهٔ PowerShell را ببندید و **دوباره باز کنید** (PATH فقط در ترمینال جدید اعمال می‌شود). میان‌بر سریع‌تر: همین پوشه را در PowerShell باز کنید و `.\scripts\setup-windows.ps1` را اجرا کنید — rustup را پیدا/نصب می‌کند، تارگت‌ها را اضافه می‌کند و نسخه‌ها را چاپ می‌کند.
+- **`cargo was not found`** → Rust نصب نیست یا Android Studio قبل از نصب باز بوده؛ دستورهای بالا را اجرا و AS را کامل Restart کنید.
 - **`Rust target aarch64-linux-android is not installed`** → `rustup target add ...` را طبق پیام خطا اجرا کنید.
+- برای اطمینان می‌توانید خارج از Android Studio هم بیلد بگیرید: `.\gradlew :app:assembleDebug` در PowerShell همان پوشه.
 
 ## مدل‌ها
 
