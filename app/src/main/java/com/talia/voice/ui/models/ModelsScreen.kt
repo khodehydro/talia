@@ -94,6 +94,7 @@ fun ModelsScreen() {
                 onDownload = { container.modelStore.startDownload(e.id) },
                 onDelete = { scope.launch { container.modelStore.delete(e.id) } },
                 deletable = false,
+                bundled = true,
             )
         }
 
@@ -118,6 +119,7 @@ fun ModelsScreen() {
                 onDownload = { container.modelStore.startDownload(p.id) },
                 onDelete = { scope.launch { container.modelStore.delete(p.id) } },
                 deletable = true,
+                bundled = p.bundled,
             )
         }
 
@@ -251,6 +253,7 @@ private fun FileRow(
     onDownload: () -> Unit,
     onDelete: () -> Unit,
     deletable: Boolean,
+    bundled: Boolean = false,
 ) {
     Card(
         Modifier.fillMaxWidth(),
@@ -268,12 +271,20 @@ private fun FileRow(
                     )
                 }
                 when {
-                    state != null && state.error == null -> {
+                    state != null && state.error == null && !bundled -> {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     }
                     installed -> {
                         Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
-                        if (deletable) {
+                        if (bundled) {
+                            Text(
+                                stringResource(R.string.bundled_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 6.dp),
+                            )
+                        }
+                        if (deletable && !bundled) {
                             IconButton(onClick = onDelete) {
                                 Icon(Icons.Filled.Delete, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -285,7 +296,7 @@ private fun FileRow(
                 }
             }
             state?.let { st ->
-                if (st.error != null) {
+                if (st.error != null && !bundled) {
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

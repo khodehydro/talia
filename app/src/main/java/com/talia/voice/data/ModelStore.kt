@@ -34,6 +34,8 @@ class ModelStore(context: Context, private val scope: CoroutineScope) {
 
     val dir: File = File(context.filesDir, "models").apply { mkdirs() }
 
+    private val appContext = context.applicationContext
+
     private val jobs = ConcurrentHashMap<String, Job>()
 
     private val _downloads = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
@@ -70,15 +72,47 @@ class ModelStore(context: Context, private val scope: CoroutineScope) {
 
     fun startDownload(fileId: String) {
         if (jobs[fileId]?.isActive == true) return
+        if (fileId in ModelCatalog.bundledFileIds) {
+            // bundled inside the APK — restore from assets instead of downloading
+            jobs[fileId] = scope.launch { installBundled() }
+            return
+        }
         jobs[fileId] = scope.launch(Dispatchers.IO) { doDownload(fileId) }
+    }
+
+    /**
+     * Installs the files bundled in the APK (Persian pack + VAD/tinypar/tinylid)
+     * into filesDir/models. Safe to call repeatedly; runs offline.
+     */
+    suspend fun installBundled() = withContext(Dispatchers.IO) {
+        var changed = false
+        for ((_, asset, local) in ModelCatalog.bundledFiles) {
+            val dst = File(dir, local)
+            if (dst.exists()) continue
+            try {
+                appContext.assets.open(asset).use { input ->
+                    val tmp = File(dir, "$local.part")
+                    tmp.outputStream().use { input.copyTo(it) }
+                    if (!tmp.renameTo(dst)) {
+                        tmp.copyTo(dst, overwrite = true)
+                        tmp.delete()
+                    }
+                }
+                changed = true
+            } catch (_: Exception) {
+                File(dir, "$local.part").delete()
+            }
+        }
+        if (changed) rescan()
     }
 
     suspend fun await(fileId: String) {
         jobs[fileId]?.join()
     }
 
-    /** VAD + paragraph model are required by the engine; download if missing, then wait. */
+    /** VAD + paragraph model are required by the engine; restore from the APK assets first, download if still missing. */
     suspend fun ensureEssentials() {
+        installBundled()
         for (f in listOf(ModelCatalog.VAD, ModelCatalog.PARA)) {
             if (File(dir, f.localName).exists()) continue
             startDownload(f.id)

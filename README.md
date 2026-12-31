@@ -49,44 +49,42 @@
 
 ### پیش‌نیازها
 
-- Android Studio (Ladybug یا جدیدتر) یا JDK 17 + Android SDK 35 + NDK
-- Rust (rustup) — فقط برای build شدن کد native
+- Android Studio (Ladybug یا جدیدتر) با JDK 17 + SDK 35 + NDK
+- **Rust 1.85+** (tinyasr از edition 2024 استفاده می‌کند) — https://rustup.rs
 
 ### مراحل
 
 ```bash
-# 1) دریافت سورس tinyasr + نصب تارگت‌های اندرویدِ Rust
-./scripts/setup-native.sh
+# 1) نصب تارگت‌های اندروید Rust (یک‌بار)
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
 
-# 2) (اختیاری ولی سریع‌تر) prebuild تمام ABIها
-./scripts/build-native.sh
-
-# 3) build
+# 2) build — بدون هیچ دانلود یا کلون اضافه!
 ./gradlew :app:assembleDebug
 # خروجی: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-اگر prebuild نکنید، CMake خودش `cargo build` را برای هر ABI اجرا می‌کند.
-برای انتشار release، امضا را در `app/build.gradle.kts` اضافه کنید.
+- **سورس tinyasr داخل مخزن است** (`native/tinyasr/`) — نیازی به کلون جداگانه یا اسکریپت setup نیست؛ CMake خودش با cargo برای هر ABI می‌سازد.
+- **مدل فارسی همراه APK است** (`app/src/main/assets/models/`) — پس از نصب، بدون اینترنت و بدون دانلود کار می‌کند.
+- اسکریپت‌های `scripts/setup-native.sh` / `scripts/build-native.sh` اختیاری‌اند (کلون مجدد / prebuild سریع‌تر).
 
 ## مدل‌ها
 
-مدل‌ها در اولین استفاده از [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) دانلود و در `filesDir/models/` ذخیره می‌شوند:
+**بستهٔ فارسی و اجزای پایه همراه APK باندل شده‌اند** (`app/src/main/assets/models/`) و در اولین اجرا از assets به حافظهٔ اپ کپی می‌شوند — نیاز به دانلود ندارند. سایر زبان‌ها در اولین استفاده از [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) دانلود و در `filesDir/models/` ذخیره می‌شوند:
 
 | فایل | حجم | نقش |
 |---|---|---|
-| `fa.tzf.gz` | ۳۵.۸ MB | فارسی (FLEURS WER 5.5٪، CV17 11.7٪) |
-| `en-fa.tzf.gz` | ۳۰.۱ MB | انگلیسی + فارسی |
-| `en-ru-uk.tzf.gz` | ۳۳.۴ MB | انگلیسی + روسی + اوکراینی |
-| `ar.tzf.gz` | ۳۱.۳ MB | عربی (استاندارد + ۱۱ گویش) |
-| `tr-az.tzf.gz` | ۳۱.۳ MB | ترکی + آذربایجانی |
-| `en-es-it-pt.tzf.gz` | ۳۲.۲ MB | انگلیسی + اسپانیایی + ایتالیایی + پرتغالی |
-| `fr-de.tzf.gz` | ۳۲.۳ MB | فرانسوی + آلمانی |
-| `hi-mr-ur.tzf.gz` | ۳۱.۸ MB | هندی + مراتی + اردو |
-| `zh.tzf.gz` | ۳۷.۲ MB | چینی (ساده و سنتی) |
-| `silero_vad.onnx.gz` | ۱.۹ MB | تشخیص گفتار (اجباری) |
-| `tinypar.tpar.gz` | ۰.۷ MB | پاراگراف‌بندی خودکار |
-| `tinylid.bin.gz` | ۳.۹ MB | تشخیص زبان گفتار (۷۸ زبان) |
+| `fa.tzf` | ۳۸.۲ MB | فارسی (FLEURS WER 5.5٪، CV17 11.7٪) — **همراه اپ** |
+| `silero_vad.onnx` | ۲.۱ MB | تشخیص گفتار (اجباری) — **همراه اپ** |
+| `tinypar.tpar` | ۰.۸ MB | پاراگراف‌بندی خودکار — **همراه اپ** |
+| `tinylid.bin` | ۴.۲ MB | تشخیص زبان گفتار (۷۸ زبان) — **همراه اپ** |
+| `en-fa.tzf.gz` | ۳۰.۱ MB | انگلیسی + فارسی (دانلودی) |
+| `en-ru-uk.tzf.gz` | ۳۳.۴ MB | انگلیسی + روسی + اوکراینی (دانلودی) |
+| `ar.tzf.gz` | ۳۱.۳ MB | عربی (استاندارد + ۱۱ گویش) (دانلودی) |
+| `tr-az.tzf.gz` | ۳۱.۳ MB | ترکی + آذربایجانی (دانلودی) |
+| `en-es-it-pt.tzf.gz` | ۳۲.۲ MB | انگلیسی + اسپانیایی + ایتالیایی + پرتغالی (دانلودی) |
+| `fr-de.tzf.gz` | ۳۲.۳ MB | فرانسوی + آلمانی (دانلودی) |
+| `hi-mr-ur.tzf.gz` | ۳۱.۸ MB | هندی + مراتی + اردو (دانلودی) |
+| `zh.tzf.gz` | ۳۷.۲ MB | چینی (ساده و سنتی) (دانلودی) |
 
 افزودن بستهٔ جدید: به `ModelCatalog.kt` یک `Pack` اضافه کنید (نام فایل دقیقاً مطابق مخزن HF باشد).
 
@@ -100,14 +98,16 @@
 ```
 cpp/                 → JNI bridge (C) + CMake
   tinyasr_jni.c      → پل بین Kotlin و C API مربع tinyasr
+native/tinyasr/      → کپی vendored سورس Rust کوچک tinyasr (Apache-2.0) — داخل مخزن
+app/src/main/assets/models/ → مدل فارسی + VAD/tinypar/tinylid — باندل در APK
 app/src/main/java/com/talia/voice/
   native/TaliaNative.kt     → بایندینگ‌های JNI
   engine/                   → AsrEvents (پارس JSON رویدادها)، RecognitionEngine، StreamingTranscriber
   audio/                    → AudioRecorder، WavWriter، AudioImport (MediaCodec)
-  data/                     → ModelCatalog، ModelStore (دانلود)، RecordingStore، Prefs (DataStore)
+  data/                     → ModelCatalog، ModelStore (باندل + دانلود)، RecordingStore، Prefs (DataStore)
   service/RecordService.kt  → سرویس Foreground ضبط
   ui/                       → Compose: Record / Library / Models + تم
-scripts/                    → setup-native.sh / build-native.sh
+scripts/                    → اسکریپت‌های اختیاری setup / prebuild
 ```
 
 ## لایسنس

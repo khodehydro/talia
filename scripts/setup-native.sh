@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# talia — fetch tinyasr sources + install Rust Android targets.
-# Run once before building the app:
-#   ./scripts/setup-native.sh
+# talia — the tinyasr Rust sources are VENDORED in native/tinyasr, so this
+# script is usually unnecessary. It only installs the Rust Android targets
+# (and clones tinyasr if the vendored copy is missing).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-mkdir -p native
-
-if [ ! -d native/tinyasr/.git ]; then
-    echo "==> cloning tinyasr (dkaraush/tinyasr, Apache-2.0)"
+if [ ! -d native/tinyasr/.git ] && [ ! -f native/tinyasr/Cargo.toml ]; then
+    echo "==> vendored tinyasr missing; cloning (dkaraush/tinyasr, Apache-2.0)"
+    mkdir -p native
     git clone --depth 1 https://github.com/dkaraush/tinyasr.git native/tinyasr
 else
-    echo "==> tinyasr already cloned"
+    echo "==> vendored tinyasr sources found"
 fi
 
 if ! command -v cargo >/dev/null 2>&1; then
-    echo "!! cargo not found. Install Rust first:  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
+    echo "!! cargo not found. Install Rust 1.85+ (edition 2024): https://rustup.rs"
     exit 1
 fi
 
@@ -24,5 +23,4 @@ for t in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686
     rustup target add "$t"
 done
 
-echo "==> done. You can now build with Android Studio or: ./gradlew :app:assembleDebug"
-echo "    (optional, faster incremental builds: ./scripts/build-native.sh)"
+echo "==> done. Build with Android Studio or: ./gradlew :app:assembleDebug"
