@@ -74,7 +74,7 @@ class RecognitionEngine(private val modelStore: ModelStore) {
         h
     }
 
-    private fun guessThreads(): Int = Runtime.availableProcessors().coerceIn(1, 4)
+    private fun guessThreads(): Int = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
 
     fun currentLangs(): List<String> {
         val h = modelHandle
