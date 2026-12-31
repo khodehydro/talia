@@ -1,8 +1,6 @@
 package com.talia.voice.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.FontVariation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -11,22 +9,29 @@ import androidx.compose.ui.unit.sp
 import com.talia.voice.R
 
 /**
- * Studio typography: Inter (Latin, iOS-like) + Estedad (Persian).
- * Both are variable fonts, instantiated per weight via FontVariation.
- * The family lists Inter first so Latin glyphs come from Inter and
- * Persian/Arabic glyphs fall back to Estedad.
+ * Studio typography — no experimental APIs, plain static font resources:
+ *
+ *  - Inter (iOS-like Latin) is listed first so Latin glyphs/digits render with it
+ *  - Estedad (Persian) follows and covers every Persian/Arabic glyph Inter lacks
+ *
+ * All four weights (Regular/Medium/SemiBold/Bold) are pre-instanced static
+ * files in res/font, so this compiles on every Compose version.
  */
-@OptIn(ExperimentalTextApi::class)
-private fun studioFamily(weight: FontWeight): FontFamily {
-    val settings = FontVariation.Settings(FontVariation.weight(weight.weight))
-    val inter = Font(R.font.inter_vf, weight = weight, variationSettings = settings)
-    val estedad = Font(R.font.estedad_vf, weight = weight, variationSettings = settings)
-    return FontFamily(inter, estedad)
-}
+private val StudioFamily = FontFamily(
+    // Latin — Inter
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+    // Persian — Estedad
+    Font(R.font.estedad_regular, FontWeight.Normal),
+    Font(R.font.estedad_medium, FontWeight.Medium),
+    Font(R.font.estedad_semibold, FontWeight.SemiBold),
+    Font(R.font.estedad_bold, FontWeight.Bold),
+)
 
-@OptIn(ExperimentalTextApi::class)
 private fun style(weight: FontWeight, size: Float, line: Float, spacing: Float = 0f) = TextStyle(
-    fontFamily = studioFamily(weight),
+    fontFamily = StudioFamily,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = line.sp,
